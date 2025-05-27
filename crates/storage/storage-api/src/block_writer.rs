@@ -1,11 +1,11 @@
+use crate::{NodePrimitivesProvider, StorageLocation};
+use alloc::vec::Vec;
 use alloy_primitives::BlockNumber;
-use reth_db_api::models::StoredBlockBodyIndices;
+use reth_db_models::StoredBlockBodyIndices;
 use reth_execution_types::{Chain, ExecutionOutcome};
-use reth_node_types::NodePrimitives;
-use reth_primitives_traits::{Block, RecoveredBlock};
-use reth_storage_api::{NodePrimitivesProvider, StorageLocation};
+use reth_primitives_traits::{Block, NodePrimitives, RecoveredBlock};
 use reth_storage_errors::provider::ProviderResult;
-use reth_trie::{updates::TrieUpdates, HashedPostStateSorted};
+use reth_trie_common::{updates::TrieUpdates, HashedPostStateSorted};
 
 /// `BlockExecution` Writer
 pub trait BlockExecutionWriter:
@@ -52,19 +52,6 @@ impl<T: BlockExecutionWriter> BlockExecutionWriter for &T {
     ) -> ProviderResult<()> {
         (*self).remove_block_and_execution_above(block, remove_from)
     }
-}
-
-/// This just receives state, or [`ExecutionOutcome`], from the provider
-#[auto_impl::auto_impl(&, Arc, Box)]
-pub trait StateReader: Send + Sync {
-    /// Receipt type in [`ExecutionOutcome`].
-    type Receipt: Send + Sync;
-
-    /// Get the [`ExecutionOutcome`] for the given block
-    fn get_state(
-        &self,
-        block: BlockNumber,
-    ) -> ProviderResult<Option<ExecutionOutcome<Self::Receipt>>>;
 }
 
 /// Block Writer
